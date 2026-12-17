@@ -1,3 +1,4 @@
+import { useState } from "react";
 import CampfireBackgroundLayout from "./ui/CampfireBackground";
 import MapCard from "./ui/MapCard";
 import MesaImage from "./assets/mesa.jpg";
@@ -9,22 +10,8 @@ import CalderaImage from "./assets/caldera.jpg";
 import KilnImage from "./assets/kiln.jpg";
 import GloomImage from "./assets/gloom.jpg";
 import CitadelImage from "./assets/citadel.jpg";
-import MapToday from "./assets/map.json";
+import { getRotation, type MapKey } from "./lib/rotation";
 import CountdownTimer from "./ui/CountDownTimer";
-
-type MapKey =
-  | "SHORE"
-  | "TROPICS"
-  | "ROOTS"
-  | "ALPINE"
-  | "MESA"
-  | "CALDERA"
-  | "KILN"
-  | "GLOOM"
-  | "CITADEL";
-type CurrentMapsType = {
-  maps: MapKey[];
-};
 
 const mapDefinitions: Record<MapKey, { image: string; name: string }> = {
   SHORE: { image: ShoreImage, name: "Shore" },
@@ -39,15 +26,9 @@ const mapDefinitions: Record<MapKey, { image: string; name: string }> = {
 };
 
 const App = () => {
-  const currentMaps = MapToday as CurrentMapsType;
-
-  const now = new Date();
-  const nextReset = new Date();
-  nextReset.setUTCHours(17, 0, 0, 0);
-  if (now.getUTCHours() >= 17) {
-    nextReset.setUTCDate(nextReset.getUTCDate() + 1);
-  }
-  const timeDiff = nextReset.getTime() - now.getTime();
+  const [{ maps, nextReset }, setRotation] = useState(() =>
+    getRotation(Date.now()),
+  );
 
   return (
     <CampfireBackgroundLayout>
@@ -56,7 +37,7 @@ const App = () => {
         <p className="text-2xl">Today's biomes are</p>
       </div>
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 justify-items-center gap-5 px-5 py-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {currentMaps.maps.map((mapKey) => {
+        {maps.map((mapKey) => {
           const map = mapDefinitions[mapKey];
 
           return (
@@ -71,9 +52,27 @@ const App = () => {
       <div className="text-center text-white font-display p-10 text-2xl md:text-4xl">
         <p>Come back tomorrow for a new map rotation!</p>
         <CountdownTimer
-          initialRemainingTime={timeDiff}
+          deadline={nextReset}
+          onComplete={(now) => setRotation(getRotation(now))}
           className="mt-4 text-3xl sm:text-4xl md:text-5xl"
         />
+        <p className="mt-4 text-sm">
+          Biome schedule adapted from{" "}
+          <a
+            className="underline"
+            href="https://peak.wiki.gg/wiki/MediaWiki:Maps.json"
+          >
+            PEAK Wiki
+          </a>{" "}
+          (
+          <a
+            className="underline"
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+          >
+            CC BY-SA 4.0
+          </a>
+          )
+        </p>
       </div>
     </CampfireBackgroundLayout>
   );
