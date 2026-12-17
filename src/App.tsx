@@ -56,23 +56,6 @@ const App = () => {
           onComplete={(now) => setRotation(getRotation(now))}
           className="mt-4 text-3xl sm:text-4xl md:text-5xl"
         />
-        <p className="mt-4 text-sm">
-          Biome schedule adapted from{" "}
-          <a
-            className="underline"
-            href="https://peak.wiki.gg/wiki/MediaWiki:Maps.json"
-          >
-            PEAK Wiki
-          </a>{" "}
-          (
-          <a
-            className="underline"
-            href="https://creativecommons.org/licenses/by-sa/4.0/"
-          >
-            CC BY-SA 4.0
-          </a>
-          )
-        </p>
       </div>
     </CampfireBackgroundLayout>
   );

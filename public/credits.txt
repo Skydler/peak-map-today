@@ -1,0 +1,10 @@
+PEAK Map Today — biome schedule
+
+The 208-day schedule is adapted from data by PEAK Wiki contributors.
+It groups maps by biome sequence and omits variants and tomb information.
+
+Source: https://peak.wiki.gg/wiki/MediaWiki:Maps.json?oldid=12184
+Reset timing: https://peak.wiki.gg/wiki/MediaWiki:Common.js?oldid=12350
+
+The original and adapted schedule are licensed under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
