@@ -1,73 +1,56 @@
-# React + TypeScript + Vite
+# PEAK Map Today
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An unofficial fan site that shows today's biomes in the game PEAK, with a countdown to the next map.
 
-Currently, two official plugins are available:
+**Live site:** https://peak.skydler.me/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## What the page does
 
-## React Compiler
+- Shows the five biomes of today's map as 3D islands, joined by ropes. Shore is at the bottom and you climb upward.
+- Counts down to the next map, which changes each day at 17:00 UTC. The page updates itself when the countdown ends.
+- Select an island to see it up close. The sky changes color to match the biome.
+- Move between biomes with the on-screen buttons or the arrow keys. To see the whole climb again, press `Escape`, click the background or use the button.
+- Drag an island to turn it.
+- Adapts to wide and tall screens.
+- Stops the animations if your system asks for reduced motion.
+- Shows still images of the islands while the models load, or if WebGL is not available.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+The page does not show map variants or tomb information.
 
-## Expanding the ESLint configuration
+## How the schedule works
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The browser calculates the map from a fixed 208-day rotation in [`src/lib/rotation.ts`](src/lib/rotation.ts). It does not call a server or the wiki.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+If the game changes its rotation, you must update that file by hand.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Development
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Built with React, TypeScript, Vite, Tailwind CSS and three.js (through React Three Fiber). CI uses Node 24.
+
+```sh
+npm ci
+npm run dev      # local server
+npm run build    # type check and production build
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+In development, add `?date=YYYY-MM-DD` to the URL to see the map that starts on that day.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Island models
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Python scripts in [`scripts/islands`](scripts/islands) generate the island and campfire models. You need [Blender](https://www.blender.org/) on your `PATH`.
+
+```sh
+npm run islands                  # all models
+npm run islands -- shore roots   # only these
 ```
+
+The scripts write the `.glb` files in `src/assets/models`. They do not update the still images in `src/assets/islands`.
+
+## Deployment
+
+Each push to `main` deploys the site to GitHub Pages.
+
+## Credits
+
+The biome schedule is adapted from data by PEAK Wiki contributors, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [`public/credits.txt`](public/credits.txt) for the sources.
